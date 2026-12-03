@@ -12,7 +12,7 @@ allowBuilds:
 # removes it, leaking one dir per run (still true in 5.0.2). The patch removes
 # it in Vitest.close(). Drop it once upstream cleans _tmpDir on close.
 patchedDependencies:
-  vitest@5.0.0: patches/vitest@5.0.0.patch
+  vitest@5.0.1: patches/vitest@5.0.1.patch
 
 # Shared versions come from @rafters/toolchain (configDependencies below, applied by
 # .pnpmfile.mjs). An entry here wins over the toolchain's, so this block holds only
@@ -27,7 +27,6 @@ catalog:
   msw: ^2.11.6
   react: ^19.2.0
   react-dom: ^19.2.0
-  vitest: ^5.0.0
   zocker: 3.0.0
 
 configDependencies:

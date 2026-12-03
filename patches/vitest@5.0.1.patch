@@ -1,8 +1,8 @@
-diff --git a/dist/chunks/index.B89dZ0-N.js b/dist/chunks/index.B89dZ0-N.js
-index 50abf4fb..73341d32 100644
---- a/dist/chunks/index.B89dZ0-N.js
-+++ b/dist/chunks/index.B89dZ0-N.js
-@@ -21420,6 +21420,9 @@ class Vitest {
+diff --git a/dist/chunks/index.DzobfTyw.js b/dist/chunks/index.DzobfTyw.js
+index 08c3c116fbf8fe4685b45dee57f0f645b1270d81..262308a7c3c615a067504f3a4b17d5adcb18bc6c 100644
+--- a/dist/chunks/index.DzobfTyw.js
++++ b/dist/chunks/index.DzobfTyw.js
+@@ -21428,6 +21428,9 @@ class Vitest {
  			// it's possible that it's not initialized at all because it's not running any tests
  			if (this.coreWorkspaceProject && !this.projects.includes(this.coreWorkspaceProject)) closePromises.push(this.coreWorkspaceProject.close().then(() => this.vite = void 0));
  			closePromises.push(...this._onClose.map((fn) => fn()));

@@ -24,7 +24,6 @@
     "react-dom": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:",
     "zocker": "catalog:",
     "zod": "catalog:"
   },
