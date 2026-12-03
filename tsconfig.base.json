@@ -49,7 +49,7 @@
       "@rafters/composites/*": ["./packages/composites/src/*"]
     },
 
-    "types": ["node", "vitest/globals"]
+    "types": ["node"]
   },
   "exclude": ["node_modules", ".turbo", "coverage"]
 }
