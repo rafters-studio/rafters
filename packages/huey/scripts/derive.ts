@@ -27,6 +27,9 @@ interface Centroid extends Lch {
   mod: string;
 }
 
+/** atan2 in degrees, wrapped into [0, 360). */
+const hueAngle = (y: number, x: number): number => ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+
 const lin = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
 function lch(hex: string): Lch {
@@ -40,7 +43,7 @@ function lch(hex: string): Lch {
   const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return { L, C: Math.hypot(A, B), H: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
+  return { L, C: Math.hypot(A, B), H: hueAngle(B, A) };
 }
 
 // Longest first: the first modifier that prefixes a name wins.
@@ -93,11 +96,10 @@ function bestSplit(A: Centroid[], B: Centroid[], key: Key): number {
 const R = (x: number, d = 4): number => +x.toFixed(d);
 
 // 1. Gray and tint cutoffs.
+const NEUTRAL = /(Gray|White|Black)$/;
 const untinted = P.filter((p) => ["White", "Black", "Medium Gray", "Gray"].includes(p.term));
-const tintedGray = P.filter((p) => /(Gray|White|Black)$/.test(p.term) && !untinted.includes(p));
-const grayishHue = P.filter(
-  (p) => /Grayish|Pale|Blackish/.test(p.mod) && !/(Gray|White|Black)$/.test(p.term),
-);
+const tintedGray = P.filter((p) => NEUTRAL.test(p.term) && !untinted.includes(p));
+const grayishHue = P.filter((p) => /Grayish|Pale|Blackish/.test(p.mod) && !NEUTRAL.test(p.term));
 const GRAY_C = R(
   mid(Math.max(...untinted.map((p) => p.C)), Math.min(...tintedGray.map((p) => p.C))),
 );
@@ -135,51 +137,62 @@ const CIRCLE = [
 ];
 const rad = (h: number): number => (h * Math.PI) / 180;
 const cmean = (hs: number[]): number =>
-  ((Math.atan2(
+  hueAngle(
     hs.reduce((s, h) => s + Math.sin(rad(h)), 0),
     hs.reduce((s, h) => s + Math.cos(rad(h)), 0),
-  ) *
-    180) /
-    Math.PI +
-    360) %
-  360;
+  );
+/** Each arc starts at the midpoint between the previous mean and its own, going forward. */
+const starts = (means: number[]): number[] =>
+  means.map((b, i) => {
+    const a = means[(i - 1 + means.length) % means.length] ?? 0;
+    const d = (b - a + 360) % 360;
+    return R((a + d / 2) % 360, 1);
+  });
 const means = CIRCLE.map((t) =>
   cmean(P.filter((p) => p.term.toLowerCase() === t && p.C >= 0.04).map((p) => p.H)),
 );
-const SECTORS = CIRCLE.map((hue, i) => {
-  const a = means[(i - 1 + 17) % 17] ?? 0;
-  const b = means[i] ?? 0;
-  const d = (b - a + 360) % 360;
-  return { hue, from: R((a + d / 2) % 360, 1) };
-});
+const sectorStarts = starts(means);
+const SECTORS = CIRCLE.map((hue, i) => ({ hue, from: sectorStarts[i] ?? 0 }));
 
 // 4. Lightness splits per sector.
 const g = (t: string): Centroid[] => P.filter((p) => p.term === t && p.C >= 0.02);
 const split = (A: Centroid[], B: Centroid[]): number => R(bestSplit(A, B, "L"), 3);
 const olive = split(g("Olive"), [...g("Yellow"), ...g("Greenish Yellow")]);
-const SPLITS: [string, string][] = [
-  ["red", `{ above: "pink", L: ${split(g("Red"), g("Pink"))} }`],
+interface Side {
+  hue: string;
+  L: number;
+}
+const SPLITS: [string, { above?: Side; below?: Side }][] = [
+  ["red", { above: { hue: "pink", L: split(g("Red"), g("Pink")) } }],
   [
     "reddish orange",
-    `{ above: "yellowish pink", L: ${split(g("Reddish Orange"), g("Yellowish Pink"))}, below: "reddish brown", Lb: ${split(g("Reddish Brown"), g("Reddish Orange"))} }`,
+    {
+      above: { hue: "yellowish pink", L: split(g("Reddish Orange"), g("Yellowish Pink")) },
+      below: { hue: "reddish brown", L: split(g("Reddish Brown"), g("Reddish Orange")) },
+    },
   ],
   [
     "orange",
-    `{ below: "brown", Lb: ${split([...g("Brown"), ...g("Brownish Orange")], g("Orange"))} }`,
+    { below: { hue: "brown", L: split([...g("Brown"), ...g("Brownish Orange")], g("Orange")) } },
   ],
   [
     "orange yellow",
-    `{ below: "yellowish brown", Lb: ${split(g("Yellowish Brown"), g("Orange Yellow"))} }`,
+    { below: { hue: "yellowish brown", L: split(g("Yellowish Brown"), g("Orange Yellow")) } },
   ],
-  ["yellow", `{ below: "olive", Lb: ${olive} }`],
-  ["greenish yellow", `{ below: "olive", Lb: ${olive} }`],
+  ["yellow", { below: { hue: "olive", L: olive } }],
+  ["greenish yellow", { below: { hue: "olive", L: olive } }],
   [
     "yellow green",
-    `{ below: "olive green", Lb: ${split(g("Olive Green"), [...g("Yellow Green"), ...g("Yellowish Green")])} }`,
+    {
+      below: {
+        hue: "olive green",
+        L: split(g("Olive Green"), [...g("Yellow Green"), ...g("Yellowish Green")]),
+      },
+    },
   ],
   [
     "purplish red",
-    `{ above: "purplish pink", L: ${split(g("Purplish Red"), g("Purplish Pink"))} }`,
+    { above: { hue: "purplish pink", L: split(g("Purplish Red"), g("Purplish Pink")) } },
   ],
 ];
 
@@ -206,16 +219,13 @@ const TINT_FAM: [string, string[]][] = [
   ["bluish", ["Bluish Gray", "Bluish White", "Bluish Black"]],
   ["purplish", ["Purplish Gray", "Purplish White", "Purplish Black"]],
 ];
-const tintMeans: [string, number][] = TINT_FAM.map(([w, terms]): [string, number] => [
-  w,
-  cmean(P.filter((p) => terms.includes(p.term) && p.C >= GRAY_C).map((p) => p.H)),
-]).sort((x, y) => x[1] - y[1]);
+const tintMeans = TINT_FAM.map(([tint, terms]) => ({
+  tint,
+  m: cmean(P.filter((p) => terms.includes(p.term) && p.C >= GRAY_C).map((p) => p.H)),
+})).sort((x, y) => x.m - y.m);
+const tintStarts = starts(tintMeans.map((t) => t.m));
 const TINT = tintMeans
-  .map(([tint, m], i) => {
-    const prev = tintMeans[(i - 1 + tintMeans.length) % tintMeans.length]?.[1] ?? 0;
-    const d = (m - prev + 360) % 360;
-    return { tint, from: R((prev + d / 2) % 360, 1) };
-  })
+  .map(({ tint }, i) => ({ tint, from: tintStarts[i] ?? 0 }))
   .sort((x, y) => x.from - y.from);
 
 // Write already-formatted output, so vp check leaves it unchanged.
@@ -239,7 +249,12 @@ ${SECTORS.map((s) => `  { hue: "${s.hue}", from: ${deg(s.from)} },`).join("\n")}
 ] as const;
 
 export const SPLITS = {
-${SPLITS.map(([k, v]) => `  ${key(k)}: ${v},`).join("\n")}
+${SPLITS.map(
+  ([k, sides]) =>
+    `  ${key(k)}: {\n${Object.entries(sides)
+      .map(([side, v]) => `    ${side}: { hue: "${v.hue}", L: ${v.L} },`)
+      .join("\n")}\n  },`,
+).join("\n")}
 } as const;
 
 export const TINT = [

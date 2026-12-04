@@ -32,14 +32,31 @@ export const SECTORS = [
 ] as const;
 
 export const SPLITS = {
-  red: { above: "pink", L: 0.663 },
-  "reddish orange": { above: "yellowish pink", L: 0.652, below: "reddish brown", Lb: 0.476 },
-  orange: { below: "brown", Lb: 0.667 },
-  "orange yellow": { below: "yellowish brown", Lb: 0.61 },
-  yellow: { below: "olive", Lb: 0.635 },
-  "greenish yellow": { below: "olive", Lb: 0.635 },
-  "yellow green": { below: "olive green", Lb: 0.417 },
-  "purplish red": { above: "purplish pink", L: 0.665 },
+  red: {
+    above: { hue: "pink", L: 0.663 },
+  },
+  "reddish orange": {
+    above: { hue: "yellowish pink", L: 0.652 },
+    below: { hue: "reddish brown", L: 0.476 },
+  },
+  orange: {
+    below: { hue: "brown", L: 0.667 },
+  },
+  "orange yellow": {
+    below: { hue: "yellowish brown", L: 0.61 },
+  },
+  yellow: {
+    below: { hue: "olive", L: 0.635 },
+  },
+  "greenish yellow": {
+    below: { hue: "olive", L: 0.635 },
+  },
+  "yellow green": {
+    below: { hue: "olive green", L: 0.417 },
+  },
+  "purplish red": {
+    above: { hue: "purplish pink", L: 0.665 },
+  },
 } as const;
 
 export const TINT = [

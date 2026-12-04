@@ -65,11 +65,13 @@ export interface HueyName {
 }
 
 type Sector = (typeof SECTORS)[number]["hue"];
+interface Side {
+  hue: HueWord;
+  L: number;
+}
 interface Split {
-  above?: HueWord;
-  L?: number;
-  below?: HueWord;
-  Lb?: number;
+  above?: Side;
+  below?: Side;
 }
 const splits: Partial<Record<Sector, Split>> = SPLITS;
 
@@ -150,7 +152,8 @@ function arcOf<A extends readonly [{ from: number }, ...{ from: number }[]]>(
 export function huey(color: { l: number; c: number; h: number }): HueyName {
   const { l, c } = color;
   const h = ((color.h % 360) + 360) % 360;
-  const rgb = linearSrgb(l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180));
+  const r = (h * Math.PI) / 180;
+  const rgb = linearSrgb(l, c * Math.cos(r), c * Math.sin(r));
   const reach = reachOf(rgb);
   const lw = lightnessWord(l);
 
@@ -164,8 +167,8 @@ export function huey(color: { l: number; c: number; h: number }): HueyName {
   const sector = arcOf(h, SECTORS).hue;
   const split = splits[sector];
   let hue: HueWord = sector;
-  if (split?.above && split.L !== undefined && l >= split.L) hue = split.above;
-  else if (split?.below && split.Lb !== undefined && l < split.Lb) hue = split.below;
+  if (split?.above && l >= split.above.L) hue = split.above.hue;
+  else if (split?.below && l < split.below.L) hue = split.below.hue;
 
   const chroma: ChromaWord =
     reach !== "srgb"
