@@ -1,0 +1,18 @@
+src/data/nbs-iscc.json
+
+Source: https://github.com/meodai/color-name-lists
+Version: 3.34.0
+Path: lib/colors/nbs-iscc.json
+Upstream git blob: 2c2f9a68918f7d4a8429a4eb8d50a8fdce6ac731
+
+The file here is reformatted by vp fmt with its content unchanged: it parses
+to the same JSON as the upstream blob above (267 entries, in the same order).
+
+The color-name-lists package declares "license": "MIT" in its package.json.
+The repository carries no LICENSE file and names no author.
+
+The colour names and centroids are those of the ISCC-NBS System of Color
+Designation, transcribed from
+https://web.archive.org/web/20121103030619/http://tx4.us/nbs-iscc.htm.
+The ISCC-NBS system itself is public domain, a work of the US National Bureau
+of Standards.
