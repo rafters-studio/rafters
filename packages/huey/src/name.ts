@@ -151,7 +151,12 @@ function arcOf<A extends readonly [{ from: number }, ...{ from: number }[]]>(
 /** Describes an OKLCH colour in the ISCC-NBS vocabulary. */
 export function huey(color: { l: number; c: number; h: number }): HueyName {
   const { l, c } = color;
-  const h = ((color.h % 360) + 360) % 360;
+  if (!Number.isFinite(l)) throw new RangeError("huey: l must be a finite number");
+  if (!Number.isFinite(c) || c < 0) throw new RangeError("huey: c must be a finite number >= 0");
+  if (c >= GRAY_C && !Number.isFinite(color.h)) {
+    throw new RangeError(`huey: h must be a finite number when c >= ${GRAY_C}`);
+  }
+  const h = Number.isFinite(color.h) ? ((color.h % 360) + 360) % 360 : 0;
   const r = (h * Math.PI) / 180;
   const rgb = linearSrgb(l, c * Math.cos(r), c * Math.sin(r));
   const reach = reachOf(rgb);
