@@ -23,6 +23,8 @@ catalog:
   "@playwright/test": ^1.62.1
   "@testing-library/jest-dom": ^6.6.3
   "@testing-library/react": ^16.1.0
+  apca-w3: ^0.1.9
+  colorjs.io: ^0.5.2
   happy-dom: ^20.0.10
   msw: ^2.11.6
   react: ^19.2.0

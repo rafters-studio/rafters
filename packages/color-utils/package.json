@@ -25,6 +25,13 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack"
+    "build": "vp pack --tsconfig tsconfig.build.json"
+  },
+  "dependencies": {
+    "@rafters/huey": "workspace:*",
+    "@rafters/shared": "workspace:*",
+    "apca-w3": "catalog:",
+    "colorjs.io": "catalog:",
+    "zod": "catalog:"
   }
 }
