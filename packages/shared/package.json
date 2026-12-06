@@ -26,5 +26,8 @@
   },
   "scripts": {
     "build": "vp pack"
+  },
+  "dependencies": {
+    "zod": "catalog:"
   }
 }

@@ -26,5 +26,12 @@
   },
   "scripts": {
     "build": "vp pack"
+  },
+  "dependencies": {
+    "@rafters/huey": "workspace:*",
+    "@rafters/shared": "workspace:*",
+    "apca-w3": "catalog:",
+    "colorjs.io": "catalog:",
+    "zod": "catalog:"
   }
 }
